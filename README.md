@@ -75,8 +75,9 @@ The tests need MongoDB running and use a separate `taskflow_test` database.
 | `admin/` | `npm run build` | static files in `dist/` | `VITE_API_URL` (API address, ending in `/api`) |
 | `frontend/` | `npm run build` | `npm start` | `API_URL` (API address, ending in `/api`), `ADMIN_URL`, `SITE_URL` |
 
-Set the `admin` and `frontend` variables before building. The admin host must send every
-path to `index.html`, because React Router handles the URLs in the browser.
+Set the `admin` and `frontend` variables before building. `render.yaml` holds the API's
+settings for Render. `admin/vercel.json` sends every admin path to `index.html` on Vercel,
+because React Router handles the URLs in the browser.
 
 ## Prerequisites
 

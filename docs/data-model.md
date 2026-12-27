@@ -94,16 +94,15 @@ erDiagram
 | `name` | String | required, 2–60 chars, trimmed | Display name |
 | `email` | String | required, **unique**, lowercased, valid format | Login identifier |
 | `password` | String | required, min 8 chars on input | Stored as a bcrypt hash, never returned by default |
-| `role` | String | `admin` \| `member`, default `member` | Gates the Week 3 admin CMS |
+| `role` | String | `admin` \| `member`, default `member` | Admins can see and manage every project |
 | `createdAt` / `updatedAt` | Date | auto | Mongoose timestamps |
 
 **Indexes:** unique index on `email`.
 
 Two decisions to note. The `password` field is declared `select: false`, so it is excluded
 from query results unless explicitly asked for — this makes it very hard to leak a hash
-through an API response by accident. And `role` exists now, even though nothing uses it
-yet, because Week 3 requires a protected admin area; adding it later would mean a data
-migration.
+through an API response by accident. And `role` cannot be set at registration: every new
+account is a `member`, so nobody can sign up as an admin.
 
 ### `projects`
 
@@ -146,8 +145,7 @@ the application:
 
 - Deleting a **project** also deletes its tasks, so no task is left pointing at a project
   that no longer exists.
-- Deleting a **user** clears them from `Project.members` and unsets `Task.assignee`
-  rather than deleting their work.
+- The API has no endpoint for deleting a **user**, so references to users stay valid.
 
 This is the main trade-off of choosing a document database for relational data, and it is
 worth stating out loud in review: the integrity rules still exist, they just live in our
