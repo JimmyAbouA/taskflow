@@ -35,7 +35,7 @@ All are optional locally. See `.env.example`.
 | --- | --- |
 | `API_URL` | Backend address, including `/api` |
 | `ADMIN_URL` | Where the "Log in" link goes |
-| `SITE_URL` | Public address of this site, used for SEO |
+| `SITE_URL` | Public address of this site, used for SEO. Not needed on Vercel |
 
 ## How it works
 

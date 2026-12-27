@@ -1,7 +1,10 @@
 import Header from '@/components/Header'
 import './globals.css'
 
-const siteUrl = process.env.SITE_URL || 'http://localhost:3000'
+// Vercel provides VERCEL_PROJECT_PRODUCTION_URL by itself, without "https://".
+const vercelHost = process.env.VERCEL_PROJECT_PRODUCTION_URL
+const siteUrl =
+  process.env.SITE_URL || (vercelHost ? `https://${vercelHost}` : 'http://localhost:3000')
 const adminUrl = process.env.ADMIN_URL || 'http://localhost:5173'
 
 export const metadata = {

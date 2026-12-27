@@ -4,6 +4,7 @@ const helmet = require('helmet');
 const morgan = require('morgan');
 const mongoose = require('mongoose');
 
+const { connectDB } = require('./config/db');
 const { errorHandler, notFound } = require('./middleware/errorHandler');
 const authRoutes = require('./routes/authRoutes');
 const projectRoutes = require('./routes/projectRoutes');
@@ -30,6 +31,21 @@ app.use(express.urlencoded({ extended: true }));
 if (process.env.NODE_ENV !== 'test') {
   app.use(morgan('dev'));
 }
+
+// server.js connects before it starts listening. On serverless hosting only this
+// file is loaded, so the first request opens the connection instead.
+app.use(async (req, res, next) => {
+  if (mongoose.connection.readyState === 1) return next();
+  try {
+    await connectDB();
+    return next();
+  } catch (err) {
+    console.error('[db] connection failed:', err.message);
+    // The health check reports the problem itself.
+    if (req.path === '/api/health') return next();
+    return next(Object.assign(new Error('Database unavailable'), { statusCode: 503 }));
+  }
+});
 
 app.get('/api/health', (req, res) => {
   // 1 === connected, per mongoose.ConnectionStates

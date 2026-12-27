@@ -6,6 +6,16 @@ internship project at Compu-Vision.
 The platform is built around three core entities — **Users**, **Projects**, and **Tasks** —
 and is developed one layer of the stack per week.
 
+## Live application
+
+| Part | URL |
+| --- | --- |
+| Public site | https://taskflow-web-pi.vercel.app |
+| Admin CMS | https://taskflow-admin-pied.vercel.app |
+| API health check | https://taskflow-api-iota.vercel.app/api/health |
+
+Hosted on Vercel, with a MongoDB Atlas database.
+
 ## Repository layout
 
 This is a monorepo. Each part of the stack lives in its own folder so the pieces can be
@@ -69,15 +79,21 @@ The tests need MongoDB running and use a separate `taskflow_test` database.
 
 ## Deployment settings
 
-| Part | Build | Start / output | Environment variables |
-| --- | --- | --- | --- |
-| `backend/` | `npm install` | `npm start` | `NODE_ENV=production`, `MONGO_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `CORS_ORIGINS` (the admin's address) |
-| `admin/` | `npm run build` | static files in `dist/` | `VITE_API_URL` (API address, ending in `/api`) |
-| `frontend/` | `npm run build` | `npm start` | `API_URL` (API address, ending in `/api`), `ADMIN_URL`, `SITE_URL` |
+Each folder is its own Vercel project, configured by the `vercel.json` inside it.
 
-Set the `admin` and `frontend` variables before building. `render.yaml` holds the API's
-settings for Render. `admin/vercel.json` sends every admin path to `index.html` on Vercel,
-because React Router handles the URLs in the browser.
+| Folder | Vercel project | Environment variables |
+| --- | --- | --- |
+| `backend/` | `taskflow-api` | `MONGODB_URI` (added by the MongoDB Atlas integration), `DB_NAME`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `CORS_ORIGINS` (the admin's address) |
+| `admin/` | `taskflow-admin` | `VITE_API_URL` (API address, ending in `/api`) |
+| `frontend/` | `taskflow-web` | `API_URL` (API address, ending in `/api`), `ADMIN_URL` |
+
+To publish a change, run this inside the folder that changed:
+
+```bash
+npx vercel deploy --prod
+```
+
+A changed environment variable only takes effect after the next deployment.
 
 ## Prerequisites
 
