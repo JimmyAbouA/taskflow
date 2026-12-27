@@ -24,6 +24,12 @@ const projectSchema = new mongoose.Schema(
       },
       default: 'active',
     },
+    // Private by default: a project only appears on the public site when its
+    // owner explicitly publishes it.
+    isPublic: {
+      type: Boolean,
+      default: false,
+    },
     owner: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
@@ -45,6 +51,7 @@ const projectSchema = new mongoose.Schema(
 
 projectSchema.index({ owner: 1 });
 projectSchema.index({ name: 'text' });
+projectSchema.index({ isPublic: 1, createdAt: -1 });
 
 // Lets a caller ask for a project's tasks without storing them on the document.
 projectSchema.virtual('tasks', {

@@ -59,12 +59,13 @@ async function getProject(req, res) {
 
 // POST /api/projects
 async function createProject(req, res) {
-  const { name, description, status, members } = req.body;
+  const { name, description, status, members, isPublic } = req.body;
 
   const project = await Project.create({
     name,
     description,
     status,
+    isPublic,
     members,
     owner: req.user._id,
   });
@@ -84,7 +85,7 @@ async function updateProject(req, res) {
   }
 
   // Whitelist the updatable fields so a caller cannot reassign `owner`.
-  const allowed = ['name', 'description', 'status', 'members'];
+  const allowed = ['name', 'description', 'status', 'members', 'isPublic'];
   allowed.forEach((field) => {
     if (req.body[field] !== undefined) project[field] = req.body[field];
   });

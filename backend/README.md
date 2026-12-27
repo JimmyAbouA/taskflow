@@ -28,6 +28,7 @@ curl http://localhost:5000/api/health
 | `PORT` | Port Express listens on | `5000` |
 | `NODE_ENV` | `development` or `production` | `development` |
 | `MONGO_URI` | MongoDB connection string | `mongodb://127.0.0.1:27017/taskflow` |
+| `CORS_ORIGINS` | Websites allowed to call the API from a browser | `http://localhost:5173` |
 | `JWT_SECRET` | Secret used to sign tokens | a long random string |
 | `JWT_EXPIRES_IN` | Token lifetime | `7d` |
 
@@ -102,6 +103,15 @@ Errors:
 | PATCH | `/api/projects/:id` | yes | Update — owner only |
 | DELETE | `/api/projects/:id` | yes | Delete project and its tasks — owner only |
 
+Projects have an `isPublic` flag (default `false`) that the owner can set.
+
+### Public (read-only)
+
+| Method | Path | Auth | Description |
+| --- | --- | --- | --- |
+| GET | `/api/public/projects` | — | Public projects with their tasks. `?page`, `?limit`, `?status` |
+| GET | `/api/public/projects/:id` | — | One public project. Private projects return 404 |
+
 ### Tasks
 
 | Method | Path | Auth | Description |
@@ -125,6 +135,7 @@ Errors:
 | 403 | Authenticated, but not allowed to touch this resource |
 | 404 | Resource or route does not exist |
 | 409 | Email already registered |
+| 429 | Too many failed login or register attempts |
 | 503 | Database unreachable |
 
 ## Security notes
@@ -142,7 +153,14 @@ Errors:
 - Tasks inherit their permissions from their project — there is one access check, in one
   place, rather than a separate rule per task route.
 
+- Public endpoints return a fixed list of fields and never include owners, members,
+  assignees or emails.
+- Login and register allow 20 failed attempts per address every 15 minutes.
+- `helmet` sets security headers, and CORS only allows the sites in `CORS_ORIGINS`.
+
 ## Testing
+
+Run the automated tests with `npm test`. They use a separate `taskflow_test` database.
 
 A Postman collection covering every endpoint, including failure cases, lives at
 [`../docs/TaskFlow.postman_collection.json`](../docs/TaskFlow.postman_collection.json).

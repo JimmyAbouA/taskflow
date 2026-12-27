@@ -1,4 +1,5 @@
-const BASE_URL = 'http://localhost:5000/api'
+// Set VITE_API_URL when deploying. Without it we use the local backend.
+const BASE_URL = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api').replace(/\/$/, '')
 
 export function getToken() {
   return localStorage.getItem('token')
@@ -48,4 +49,22 @@ export async function api(path, options = {}) {
   }
 
   return body
+}
+
+// The API returns lists one page at a time. This collects every page so the
+// tables and dropdowns never silently leave items out.
+export async function apiAll(path) {
+  const separator = path.includes('?') ? '&' : '?'
+  const items = []
+  let page = 1
+  let totalPages = 1
+
+  do {
+    const body = await api(`${path}${separator}limit=100&page=${page}`)
+    items.push(...(body.data || []))
+    totalPages = body.meta?.totalPages ?? 1
+    page += 1
+  } while (page <= totalPages)
+
+  return items
 }

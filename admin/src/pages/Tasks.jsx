@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { api } from '../api.js'
+import { api, apiAll } from '../api.js'
 import { EmptyState, FeedbackBanner, FieldHint, formatApiError } from '../components/Feedback.jsx'
 import {
   TASK_PRIORITIES,
@@ -40,12 +40,12 @@ function Tasks() {
       if (priorityFilter) query.set('priority', priorityFilter)
       const suffix = query.toString() ? `?${query}` : ''
 
-      const [taskBody, projectBody] = await Promise.all([
-        api(`/tasks${suffix}`),
-        api('/projects'),
+      const [allTasks, allProjects] = await Promise.all([
+        apiAll(`/tasks${suffix}`),
+        apiAll('/projects'),
       ])
-      setTasks(taskBody.data || [])
-      setProjects(projectBody.data || [])
+      setTasks(allTasks)
+      setProjects(allProjects)
     } catch (err) {
       setError(formatApiError(err))
     } finally {

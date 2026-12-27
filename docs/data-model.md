@@ -52,6 +52,7 @@ erDiagram
         string   name
         string   description
         string   status
+        boolean  isPublic
         ObjectId owner FK
         ObjectId members FK
         date     createdAt
@@ -112,11 +113,12 @@ migration.
 | `name` | String | required, 2–120 chars, trimmed | |
 | `description` | String | optional, max 2000 chars | |
 | `status` | String | `active` \| `on-hold` \| `completed` \| `archived`, default `active` | |
+| `isPublic` | Boolean | default `false` | Shows the project and its tasks on the public site |
 | `owner` | ObjectId → `users` | required | Who created it; has full control |
 | `members` | [ObjectId → `users`] | default `[]` | Collaborators |
 | `createdAt` / `updatedAt` | Date | auto | |
 
-**Indexes:** `owner`, and a text index on `name` for search in later weeks.
+**Indexes:** `owner`, `isPublic` + `createdAt` (the public site's list), and a text index on `name` for search in later weeks.
 
 ### `tasks`
 

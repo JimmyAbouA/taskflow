@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
-import { api } from '../api.js'
+import { api, apiAll } from '../api.js'
 import { EmptyState, FeedbackBanner, FieldHint, formatApiError } from '../components/Feedback.jsx'
 import { PROJECT_STATUSES, idOf, nameOf, validateProject } from '../constants.js'
 
-const emptyForm = { name: '', description: '', status: 'active' }
+const emptyForm = { name: '', description: '', status: 'active', isPublic: false }
 
 function Projects() {
   const [projects, setProjects] = useState([])
@@ -19,8 +19,7 @@ function Projects() {
     setError('')
     setLoading(true)
     try {
-      const body = await api('/projects')
-      setProjects(body.data || [])
+      setProjects(await apiAll('/projects'))
     } catch (err) {
       setError(formatApiError(err))
     } finally {
@@ -45,6 +44,7 @@ function Projects() {
       name: project.name || '',
       description: project.description || '',
       status: project.status || 'active',
+      isPublic: Boolean(project.isPublic),
     })
   }
 
@@ -68,6 +68,7 @@ function Projects() {
       name: form.name.trim(),
       description: form.description.trim(),
       status: form.status,
+      isPublic: form.isPublic,
     }
 
     try {
@@ -161,6 +162,15 @@ function Projects() {
             />
             <FieldHint>{fieldErrors.description}</FieldHint>
           </label>
+          <label className="full checkbox">
+            <input
+              type="checkbox"
+              checked={form.isPublic}
+              onChange={(e) => updateField('isPublic', e.target.checked)}
+              disabled={saving}
+            />
+            Show this project and its tasks on the public website
+          </label>
         </div>
         <div className="row-actions">
           <button className="btn-primary" type="submit" disabled={saving}>
@@ -187,6 +197,7 @@ function Projects() {
               <tr>
                 <th>Name</th>
                 <th>Status</th>
+                <th>Visibility</th>
                 <th>Owner</th>
                 <th></th>
               </tr>
@@ -205,6 +216,7 @@ function Projects() {
                       {project.status}
                     </span>
                   </td>
+                  <td>{project.isPublic ? 'Public' : 'Private'}</td>
                   <td>{nameOf(project.owner)}</td>
                   <td className="row-actions">
                     <button type="button" onClick={() => startEdit(project)}>
