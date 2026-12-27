@@ -27,14 +27,56 @@ developed and run independently.
 
 ## Getting started
 
-Each folder has its own README with setup instructions. To run the backend:
+Run each part in its own terminal, starting with the backend.
 
 ```bash
+# 1. API: http://localhost:5000
 cd backend
 npm install
 cp .env.example .env   # then fill in your values
 npm run dev
+
+# 2. Admin CMS: http://localhost:5173
+cd admin
+npm install
+npm run dev
+
+# 3. Public site: http://localhost:3000
+cd frontend
+npm install
+npm run dev
 ```
+
+Register in the admin, create a project and tick **Show this project and its tasks on
+the public website**. It then appears on the public site. Projects are private by default.
+
+## How the parts connect
+
+```
+Visitor -> Next.js site  -> /api/public/* (read-only, no login) -+
+                                                                 +-> Express API -> MongoDB
+Team    -> React admin   -> /api/*        (JWT required) --------+
+```
+
+## Tests
+
+```bash
+cd backend
+npm test
+```
+
+The tests need MongoDB running and use a separate `taskflow_test` database.
+
+## Deployment settings
+
+| Part | Build | Start / output | Environment variables |
+| --- | --- | --- | --- |
+| `backend/` | `npm install` | `npm start` | `NODE_ENV=production`, `MONGO_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `CORS_ORIGINS` (the admin's address) |
+| `admin/` | `npm run build` | static files in `dist/` | `VITE_API_URL` (API address, ending in `/api`) |
+| `frontend/` | `npm run build` | `npm start` | `API_URL` (API address, ending in `/api`), `ADMIN_URL`, `SITE_URL` |
+
+Set the `admin` and `frontend` variables before building. The admin host must send every
+path to `index.html`, because React Router handles the URLs in the browser.
 
 ## Prerequisites
 

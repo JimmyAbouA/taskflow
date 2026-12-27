@@ -1,0 +1,29 @@
+.pill {
+  display: inline-block;
+  flex-shrink: 0;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.info {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.warn {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.ok {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.neutral {
+  background: #f1f5f9;
+  color: #475569;
+}
